@@ -7,6 +7,8 @@ import {
 import { ZAddEntitiesSchema } from "./add-entities.schema";
 import { ZAddStudentsSchema } from "./add-students.schema";
 import { ZBanStudentsSchema } from "./ban-students.schema";
+import { ZUnbanStudentsSchema } from "./unban-students.schema";
+import { ZGetBannedStudentsSchema } from "./get-banned-students.schema";
 import { ZBulkAddSectionsSchema } from "./bulk-add-sections.schema";
 import { ZCreateJoinCodeSchema } from "./create-join-code.schema";
 import { ZCreateSectionSchema } from "./create-section.schema";
@@ -52,6 +54,8 @@ type ClassesRouterHandlerCache = {
     ["remove-members"]?: typeof import("./remove-members.handler").removeMembersHandler;
     ["update-students"]?: typeof import("./update-students.handler").updateStudentsHandler;
     ["ban-students"]?: typeof import("./ban-students.handler").banStudentsHandler;
+    ["unban-students"]?: typeof import("./unban-students.handler").unbanStudentsHandler;
+    ["get-banned-students"]?: typeof import("./get-banned-students.handler").getBannedStudentsHandler;
     ["upload-logo"]?: typeof import("./upload-logo.handler").uploadLogoHandler;
     ["upload-logo-complete"]?: typeof import("./upload-logo-complete.handler").uploadLogoCompleteHandler;
     ["set-preferences"]?: typeof import("./set-preferences.handler").setPreferencesHandler;
@@ -191,6 +195,18 @@ export const classesRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       await loadHandler(HANDLER_CACHE, "ban-students");
       return HANDLER_CACHE.handlers["ban-students"]!({ ctx, input });
+    }),
+  unbanStudents: teacherProcedure
+    .input(ZUnbanStudentsSchema)
+    .mutation(async ({ ctx, input }) => {
+      await loadHandler(HANDLER_CACHE, "unban-students");
+      return HANDLER_CACHE.handlers["unban-students"]!({ ctx, input });
+    }),
+  getBannedStudents: teacherProcedure
+    .input(ZGetBannedStudentsSchema)
+    .query(async ({ ctx, input }) => {
+      await loadHandler(HANDLER_CACHE, "get-banned-students");
+      return HANDLER_CACHE.handlers["get-banned-students"]!({ ctx, input });
     }),
   uploadLogo: teacherProcedure
     .input(ZUploadLogoSchema)

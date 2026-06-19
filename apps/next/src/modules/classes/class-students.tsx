@@ -15,13 +15,14 @@ import {
   useColorModeValue,
 } from "@chakra-ui/react";
 
-import { IconUserPlus } from "@tabler/icons-react";
+import { IconBan, IconUserPlus } from "@tabler/icons-react";
 
 import { LoadingSearch } from "../../components/loading-search";
 import { useClass } from "../../hooks/use-class";
 import { useEventCallback } from "../../hooks/use-event-callback";
 import { plural } from "../../utils/string";
 import { AddStudentsModal } from "./add-students-modal";
+import { BannedStudentsModal } from "./banned-students-modal";
 import {
   ChangeSectionModal,
   type ChangeSectionModalProps,
@@ -97,6 +98,7 @@ export const ClassStudentsRaw = () => {
   const [removeStudents, setRemoveStudents] = React.useState<
     RemoveStudentsModalProps["members"]
   >([]);
+  const [bannedStudentsOpen, setBannedStudentsOpen] = React.useState(false);
 
   const onSelect = React.useCallback((id: string, selected: boolean) => {
     setSelected((prev) => {
@@ -162,6 +164,10 @@ export const ClassStudentsRaw = () => {
             }}
             members={removeStudents}
           />
+          <BannedStudentsModal
+            isOpen={bannedStudentsOpen}
+            onClose={() => setBannedStudentsOpen(false)}
+          />
         </>
       )}
       <Stack spacing="6">
@@ -212,23 +218,34 @@ export const ClassStudentsRaw = () => {
               />
             </Skeleton>
             <Skeleton isLoaded={isLoaded} rounded="lg">
-              <Button
-                leftIcon={<IconUserPlus size={18} />}
-                px="4"
-                colorScheme="gray"
-                variant="outline"
-                onClick={() => {
-                  if (!class_) return;
+              <HStack spacing="2">
+                <Button
+                  leftIcon={<IconUserPlus size={18} />}
+                  px="4"
+                  colorScheme="gray"
+                  variant="outline"
+                  onClick={() => {
+                    if (!class_) return;
 
-                  if (class_.organization) {
-                    setAddStudentsOpen(true);
-                  } else {
-                    setJoinCodeOpen(true);
-                  }
-                }}
-              >
-                Add
-              </Button>
+                    if (class_.organization) {
+                      setAddStudentsOpen(true);
+                    } else {
+                      setJoinCodeOpen(true);
+                    }
+                  }}
+                >
+                  Add
+                </Button>
+                <Button
+                  leftIcon={<IconBan size={18} />}
+                  px="4"
+                  colorScheme="gray"
+                  variant="outline"
+                  onClick={() => setBannedStudentsOpen(true)}
+                >
+                  Banned
+                </Button>
+              </HStack>
             </Skeleton>
           </HStack>
         </HStack>
