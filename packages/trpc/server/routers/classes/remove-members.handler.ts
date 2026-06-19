@@ -46,6 +46,20 @@ export const removeMembersHandler = async ({
         message: "You cannot remove yourself as the only teacher in a class.",
       });
 
+    const membersToRemove = await ctx.prisma.classMembership.findMany({
+      where: {
+        classId: input.id,
+        id: {
+          in: input.members,
+        },
+      },
+      select: {
+        userId: true,
+        email: true,
+        type: true,
+      },
+    });
+
     await ctx.prisma.classMembership.updateMany({
       where: {
         classId: input.id,
@@ -57,6 +71,18 @@ export const removeMembersHandler = async ({
         deletedAt: new Date(),
       },
     });
+
+    const studentsToBan = membersToRemove.filter((m) => m.type === "Student");
+    if (studentsToBan.length > 0) {
+      await ctx.prisma.classBan.createMany({
+        data: studentsToBan.map((m) => ({
+          classId: input.id,
+          userId: m.userId,
+          email: m.email,
+        })),
+        skipDuplicates: true,
+      });
+    }
   } else {
     await ctx.prisma.pendingClassInvite.deleteMany({
       where: {

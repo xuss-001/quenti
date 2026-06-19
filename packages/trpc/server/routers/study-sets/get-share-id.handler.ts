@@ -37,6 +37,31 @@ export const getShareIdHandler = async ({ ctx, input }: GetShareIdOptions) => {
     });
   }
 
+  if (
+    studySet.visibility === "Class" &&
+    studySet.userId !== ctx.session?.user?.id
+  ) {
+    const hasAccess = await ctx.prisma.allowedClassesOnStudySets.findFirst({
+      where: {
+        studySetId: input.studySetId,
+        class: {
+          members: {
+            some: {
+              userId: ctx.session!.user.id,
+              deletedAt: null,
+            },
+          },
+        },
+      },
+    });
+
+    if (!hasAccess)
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "This set is restricted to specific classes.",
+      });
+  }
+
   return (
     await ctx.prisma.entityShare.upsert({
       where: {

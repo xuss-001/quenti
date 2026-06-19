@@ -28,6 +28,22 @@ export const joinHandler = async ({ ctx, input }: JoinOptions) => {
 
     if (membership) return;
 
+    const ban = await ctx.prisma.classBan.findFirst({
+      where: {
+        classId: joinCode.classId,
+        OR: [
+          { userId: ctx.session.user.id },
+          { email: ctx.session.user.email! },
+        ],
+      },
+    });
+
+    if (ban)
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "You have been banned from this class.",
+      });
+
     await ctx.prisma.classMembership.upsert({
       where: {
         classId_userId: {
@@ -59,6 +75,24 @@ export const joinHandler = async ({ ctx, input }: JoinOptions) => {
     });
 
     if (!invite) throw new TRPCError({ code: "NOT_FOUND" });
+
+    if (invite.type === "Student") {
+      const ban = await ctx.prisma.classBan.findFirst({
+        where: {
+          classId: input.id,
+          OR: [
+            { userId: ctx.session.user.id },
+            { email: ctx.session.user.email! },
+          ],
+        },
+      });
+
+      if (ban)
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "You have been banned from this class.",
+        });
+    }
 
     await ctx.prisma.pendingClassInvite.delete({
       where: {
