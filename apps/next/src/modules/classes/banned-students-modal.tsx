@@ -46,6 +46,8 @@ export const BannedStudentsModal: React.FC<BannedStudentsModalProps> = ({
   const unbanStudent = api.classes.unbanStudents.useMutation({
     onSuccess: async () => {
       await utils.classes.getBannedStudents.invalidate();
+      await utils.classes.getStudents.invalidate();
+      await utils.classes.get.invalidate();
     },
   });
 

@@ -91,7 +91,8 @@ export const joinHandler = async ({ ctx, input }: JoinOptions) => {
       if (ban)
         throw new TRPCError({
           code: "FORBIDDEN",
-          message: "You have been banned from this class.",
+          message:
+            "You have been restricted from joining this class by the class administrator. Please contact the class teacher if you believe this is a mistake.",
         });
     }
 

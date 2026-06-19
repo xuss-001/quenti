@@ -28,25 +28,28 @@ export const getBannedStudentsHandler = async ({
         },
       },
     },
-    orderBy: {
-      id: "desc",
-    },
   });
 
-  return bans.map((ban) => ({
-    id: ban.id,
-    userId: ban.userId,
-    email: ban.email,
-    user: ban.user
-      ? {
-          id: ban.user.id,
-          name: ban.user.name,
-          username: ban.user.username,
-          image: ban.user.image,
-          email: ban.user.email,
-        }
-      : null,
-  }));
+  return bans
+    .map((ban) => ({
+      id: ban.id,
+      userId: ban.userId,
+      email: ban.email,
+      user: ban.user
+        ? {
+            id: ban.user.id,
+            name: ban.user.name,
+            username: ban.user.username,
+            image: ban.user.image,
+            email: ban.user.email,
+          }
+        : null,
+    }))
+    .sort((a, b) => {
+      const nameA = a.user?.name || a.email || "";
+      const nameB = b.user?.name || b.email || "";
+      return nameA.localeCompare(nameB);
+    });
 };
 
 export default getBannedStudentsHandler;
